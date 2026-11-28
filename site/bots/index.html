@@ -204,6 +204,10 @@ bot.run()</code></pre>
           <li><span class="term-name"><code>list</code></span><div class="desc"><p>The bots in the spezl directory; <code>*</code> marks the default.</p></div></li>
           <li><span class="term-name"><code>default [BOT]</code></span><div class="desc"><p>Shows the default bot, or makes <code>BOT</code> the default.</p></div></li>
           <li><span class="term-name"><code>serve</code></span><div class="desc"><p>The JSON-RPC sidecar the SDKs start themselves (<a href="#protocol">protocol</a>).</p></div></li>
+          <li><span class="term-name"><code>host</code></span><div class="desc"><p>Runs every bot of the spezl directory under one daemon, on Linux (below). <code>host init</code> sets it up, <code>host add &lt;PROGRAM&gt;</code> and <code>host remove</code> put a bot under it or take it out.</p></div></li>
+          <li><span class="term-name"><code>ps</code></span><div class="desc"><p>The bots under the host: state, process id, restarts, how the program last ended.</p></div></li>
+          <li><span class="term-name"><code>start</code> <code>stop</code> <code>restart</code></span><div class="desc"><p>Start, stop or restart a bot’s program under the host.</p></div></li>
+          <li><span class="term-name"><code>logs [-n N] [--follow]</code></span><div class="desc"><p>The output of a bot’s program under the host.</p></div></li>
         </ul>
 
         <h3>The bot’s home</h3>
@@ -231,7 +235,16 @@ bot.run()</code></pre>
           <li><span class="term-name"><code>*.ts</code> <code>*.mts</code> <code>*.js</code> <code>*.mjs</code></span><div class="desc"><p><code>node &lt;file&gt;</code>, which runs TypeScript directly from Node 22.18; else <code>bun &lt;file&gt;</code>.</p></div></li>
           <li><span class="term-name">anything else</span><div class="desc"><p>The program itself.</p></div></li>
         </ul>
-        <p>The program gets <code>SPEZL_HOME</code>, the bot’s home, and <code>SPEZL_BIN</code>, the spezl it should start as sidecar. Ctrl-C and SIGTERM reach the program, and <code>spezl run</code> exits with its exit code (128+N for a program killed by signal N). You don’t need <code>spezl run</code>: set <code>SPEZL_HOME</code> yourself, or let the default bot be used, and put <code>spezl</code> on <code>PATH</code>.</p>
+        <p>The program gets <code>SPEZL_HOME</code>, the bot’s home, <code>SPEZL_DATA</code>, where it keeps its own files (the home with <code>spezl run</code>), and <code>SPEZL_BIN</code>, the spezl it should start as sidecar. Ctrl-C and SIGTERM reach the program, and <code>spezl run</code> exits with its exit code (128+N for a program killed by signal N). You don’t need <code>spezl run</code>: set <code>SPEZL_HOME</code> yourself, or let the default bot be used, and put <code>spezl</code> on <code>PATH</code>.</p>
+
+        <h3>Running bots under spezl host</h3>
+        <p>On a Linux server, <code>spezl host</code> runs all bots of a spezl directory as one service. It holds each bot’s connection and keys itself and starts each program in a sandbox (Landlock): the program reads the system, its own folder and what its <code>bot.toml</code> names under <code>read</code>, writes only its <code>data/</code> folder (<code>SPEZL_DATA</code>, also its <code>HOME</code>), reaches the network only when added with <code>--network</code>, and never sees the bot’s keys. A program that ends is started again with a growing pause.</p>
+        <div class="code"><pre><code>spezl host init --owner '&lt;your griasdi:contact: link&gt;' --server &lt;server&gt;
+spezl --bot HelloBot host add hello.py
+spezl host                       <span class="c"># or the user unit share/spezl/spezl-host.service</span>
+spezl ps
+spezl --bot HelloBot logs --follow</code></pre></div>
+        <p>The host is a bot too, the Bothaus. Its owner manages it in their direct messages with it: <code>/bots</code> lists the bots with buttons to restart, stop and read their logs, <code>/new</code> and <code>/install</code> bring a new bot into a community. The SDKs need no change: the program starts <code>spezl serve</code> as always, which finds the bot through <code>SPEZL_SOCKET</code>. Python programs run with <code>python3</code> under the host. Rust bots don’t run under the host yet; keep using <code>spezl run</code> for them. A spezl installed from the tarball updates itself while the host runs.</p>
       </section>
 
       <section id="events" aria-labelledby="events-title">
@@ -427,7 +440,7 @@ bot.run()</code></pre>
         <p>For an SDK in another language. <code>spezl serve</code> speaks JSON-RPC 2.0, one JSON object per line: requests in on stdin, responses and notifications out on stdout, logs on stderr (<code>SPEZL_LOG</code> sets the filter, default <code>warn,spezl=info</code>). Serve ends on EOF, SIGINT and SIGTERM.</p>
         <ul class="plain">
           <li>Ids are lowercase hex. A server is its <code>griasdi:server:…</code> link.</li>
-          <li><code>info</code> reports <code>protocol: 2</code>. An SDK should refuse any other.</li>
+          <li>An SDK sends the protocol versions it speaks with <code>info</code>: <code>{"protocols": [2]}</code>. spezl answers with the highest version both speak as <code>protocol</code> and its own list as <code>protocols</code>; without a list it speaks 2, and without a common version it answers <code>-32602</code>. An SDK should refuse a <code>protocol</code> it does not speak.</li>
           <li>A request without <code>id</code> is a notification: serve runs it and answers nothing.</li>
           <li>Unknown keys are refused with <code>-32602</code>.</li>
         </ul>
@@ -436,7 +449,7 @@ bot.run()</code></pre>
           <table class="wire">
             <thead><tr><th scope="col">Method</th><th scope="col">params</th><th scope="col">result</th></tr></thead>
             <tbody>
-              <tr><td><code>info</code></td><td>–</td><td><code>{protocol, user_id, name, bot_id, servers}</code></td></tr>
+              <tr><td><code>info</code></td><td><code>{protocols?}</code></td><td><code>{protocol, protocols, user_id, name, bot_id, servers}</code></td></tr>
               <tr><td><code>communities</code></td><td>–</td><td><code>[{server, id, name, channels: [{server, id, name, group}]}]</code></td></tr>
               <tr><td><code>send</code></td><td><code>{server, group, text, reply_to?}</code></td><td><code>{seq}</code></td></tr>
               <tr><td><code>send_dm</code></td><td><code>{server, user, text}</code></td><td><code>{seq}</code></td></tr>
