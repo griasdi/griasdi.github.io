@@ -1,6 +1,8 @@
 #!/bin/sh
-# Installs spezl, the program griasdi bots run on, into ~/.local/bin:
-# the newest build for this machine, checked against its SHA-256.
+# Installs spezl, the program griasdi bots run on, into ~/.local/opt/spezl,
+# where its user unit for spezl host expects it, and links it as
+# ~/.local/bin/spezl: the newest build for this machine, checked against
+# its SHA-256.
 # Run it again to update. It installs no system packages; those are listed
 # at https://griasdi.github.io/bots/#packages
 #
@@ -72,25 +74,34 @@ main() {
 	printf '%s  %s\n' "$sha" "$tmp/$file" | sha256sum -c --quiet - >/dev/null 2>&1 ||
 		die "The download doesn’t match its SHA-256. Nothing was installed."
 
-	prefix="$HOME/.local"
-	mkdir -p "$prefix"
-	tar -xzf "$tmp/$file" --strip-components=1 -C "$prefix"
+	opt="$HOME/.local/opt/spezl"
+	link="$HOME/.local/bin/spezl"
+	rm -rf "$opt.new"
+	mkdir -p "$opt.new" "$HOME/.local/bin"
+	tar -xzf "$tmp/$file" --strip-components=1 -C "$opt.new"
+	rm -rf "$opt"
+	mv "$opt.new" "$opt"
+	# Earlier versions of this script unpacked spezl into ~/.local itself.
+	if [ -f "$link" ] && [ ! -L "$link" ]; then
+		rm -rf "$HOME/.local/share/doc/spezl"
+	fi
+	ln -sf "$opt/bin/spezl" "$link"
 
-	bin="$prefix/bin/spezl"
+	bin="$opt/bin/spezl"
 	if "$bin" --version >/dev/null 2>&1; then
-		say "Installed $("$bin" --version) (build $build) to ~/.local/bin/spezl."
+		say "Installed $("$bin" --version) (build $build) to ~/.local/opt/spezl, linked as ~/.local/bin/spezl."
 		started=1
 	else
 		missing=$(ldd "$bin" 2>/dev/null |
 			sed -n 's/^[[:space:]]*\([^ ]*\) => not found$/\1/p' | tr '\n' ' ')
-		say "Installed spezl to ~/.local/bin/spezl, but it can’t start yet: missing $missing"
+		say "Installed spezl to ~/.local/opt/spezl, but it can’t start yet: missing $missing"
 		say "Install the system packages: https://griasdi.github.io/bots/#packages"
 		started=
 	fi
 
 	# shellcheck disable=SC2088 # the literal ~ is for the reader
 	case ":$PATH:" in
-	*":$prefix/bin:"*) ;;
+	*":$HOME/.local/bin:"*) ;;
 	*) say "~/.local/bin is not on your PATH. Add it with: echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.profile, then log in again." ;;
 	esac
 

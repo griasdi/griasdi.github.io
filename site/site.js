@@ -3,6 +3,7 @@
   "use strict";
 
   const FACES = (window.GSICHTL && window.GSICHTL.faces) || [];
+  const ROBOTS = (window.GSICHTL && window.GSICHTL.robots) || [];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const SVG = "http://www.w3.org/2000/svg";
   const EYE = new Set(["#ffffff", "#11151c"]);
@@ -10,7 +11,15 @@
   // ---------- faces (real gsichtl cells, see faces.js) ----------
 
   function faceElement(index) {
-    const data = FACES[((index % FACES.length) + FACES.length) % FACES.length];
+    return draw(FACES[((index % FACES.length) + FACES.length) % FACES.length], true);
+  }
+
+  // A bot's robot head: its glowing eyes and dark visors don't blink.
+  function robotElement(index) {
+    return draw(ROBOTS[index], false);
+  }
+
+  function draw(data, blinks) {
     const wrap = document.createElement("span");
     wrap.className = "face";
     if (!data) return wrap;
@@ -38,7 +47,7 @@
         r.setAttribute("width", "1.02"); r.setAttribute("height", "1.02");
         r.setAttribute("fill", fill);
         svg.appendChild(r);
-        if (EYE.has(fill)) {
+        if (blinks && EYE.has(fill)) {
           // A closed eye takes the colour above it (the brow or skin).
           let lid = data.bg;
           for (let yy = y - 1; yy >= 0; yy--) {
@@ -64,6 +73,7 @@
   }
 
   document.querySelectorAll(".face-slot[data-face]").forEach((slot) => fillSlot(slot, Number(slot.dataset.face)));
+  document.querySelectorAll(".face-slot[data-robot]").forEach((slot) => slot.replaceChildren(robotElement(Number(slot.dataset.robot))));
   document.querySelectorAll(".dl-cast .face-slot").forEach((el, i) => el.style.setProperty("--i", String(i)));
 
   // Everyone blinks now and then, never all at once.

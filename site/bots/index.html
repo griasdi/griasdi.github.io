@@ -67,7 +67,7 @@
     <figure class="scene">
       <ol class="thread" aria-label="A member mentions HelloBot, and it answers">
         <li><span class="face-slot" data-face="11" aria-hidden="true"></span><div><span class="who">Anna</span><p class="msg"><span class="mention">@HelloBot</span> hi</p></div></li>
-        <li><span class="face-slot" data-face="52" aria-hidden="true"></span><div><span class="who">HelloBot <span class="bot-id">b07be291…</span></span><p class="msg">hi, <span class="mention">@Anna</span>!</p></div></li>
+        <li><span class="face-slot" data-robot="0" aria-hidden="true"></span><div><span class="who">HelloBot <span class="bot-id">b07be291…</span></span><p class="msg">hi, <span class="mention">@Anna</span>!</p></div></li>
       </ol>
       <figcaption>The whole bot is the Python file below. A bot’s user id starts with <code>b07b</code>.</figcaption>
     </figure>
@@ -80,6 +80,7 @@
         <li><a href="#what">What a bot is</a></li>
         <li><a href="#start">Quick start</a></li>
         <li><a href="#cli">The spezl command</a></li>
+        <li><a href="#host">Hosting bots</a></li>
         <li><a href="#events">Events and actions</a></li>
         <li><a href="#python">Python</a></li>
         <li><a href="#typescript">TypeScript</a></li>
@@ -95,12 +96,12 @@
         <ul class="facts">
           <li><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg><span><b>A member with its own key.</b> It joins a community through an ordinary invite link and has the same rights as anyone else. Nothing in griasdi changes for it, and no server has to allow it.</span></li>
           <li><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span><b>It reads what it can see.</b> Like every member, a bot decrypts everything in every channel it can view. Channel audiences are the only boundary: keep a bot out of a channel to keep it from reading it.</span></li>
-          <li><svg class="ico" aria-hidden="true"><use href="#i-bot"/></svg><span><b>It runs where you run it.</b> On your computer or on a server of yours. spezl keeps its keys and state in one folder.</span></li>
-          <li><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span><b>Its id starts with <code>b07b</code>.</b> spezl searches a key until the user id begins with these two bytes, so apps can tell it is a bot. It is a convention of honest bot software, not a proof, and the app doesn’t show it yet.</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-bot"/></svg><span><b>It runs where you run it.</b> On your computer, or on a server of yours under <a href="#host">spezl host</a>, which keeps several bots running and lets you manage them from griasdi. spezl keeps each bot’s keys and state in one folder.</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span><b>Its id starts with <code>b07b</code>.</b> spezl searches a key until the user id begins with these two bytes, so apps can tell it is a bot: griasdi draws it as a robot and lists it under Bots in the member list. It is a convention of honest bot software, not a proof.</span></li>
         </ul>
         <h3>What you need</h3>
         <ul class="plain">
-          <li>spezl, a single program for Linux on x86_64 or ARM64 (glibc 2.39 or newer, as in Ubuntu 24.04 and Debian 13). It holds the griasdi client the SDKs talk to. The <a href="#start">quick start</a> installs it into <code>~/.local/bin</code>; by hand, unpack the tar.gz from the box above with <code>tar -xzf spezl-*-linux.tar.gz --strip-components=1 -C ~/.local</code>.</li>
+          <li>spezl, a single program for Linux on x86_64 or ARM64 (glibc 2.39 or newer, as in Ubuntu 24.04 and Debian 13). It holds the griasdi client the SDKs talk to. The <a href="#start">quick start</a> installs it into <code>~/.local/opt/spezl</code> and links it as <code>~/.local/bin/spezl</code>. By hand, unpack the tar.gz from the box above there with <code>tar -xzf spezl-*-linux.tar.gz --strip-components=1 -C ~/.local/opt/spezl</code>.</li>
           <li>Python 3.10 or newer for the Python SDK, or Node 22.18 or newer (or Bun) for the TypeScript SDK. Neither SDK has dependencies.</li>
           <li>The SDK, MIT-licensed: <a href="https://pypi.org/project/spezl/"><code>spezl</code></a> on PyPI for Python, <a href="https://www.npmjs.com/package/@griasdilabs/spezl"><code>@griasdilabs/spezl</code></a> on npm for TypeScript. Its source and the example bots are at <a href="https://github.com/griasdi/spezl-sdk">github.com/griasdi/spezl-sdk</a>.</li>
         </ul>
@@ -142,7 +143,7 @@
         <ol class="steps">
           <li>
             <h3>Install spezl</h3>
-            <p>First the <a href="#packages">system packages</a>, then spezl itself: the newest build, checked against its SHA-256, into <code>~/.local/bin</code>. Run it again to update.</p>
+            <p>First the <a href="#packages">system packages</a>, then spezl itself: the newest build, checked against its SHA-256, into <code>~/.local/opt/spezl</code>, linked as <code>~/.local/bin/spezl</code>. Run it again to update.</p>
             <div class="code"><pre><code><span class="p">$ </span>curl -fsSL https://griasdi.github.io/bots/install.sh | sh</code></pre></div>
           </li>
           <li>
@@ -204,7 +205,7 @@ bot.run()</code></pre>
           <li><span class="term-name"><code>list</code></span><div class="desc"><p>The bots in the spezl directory; <code>*</code> marks the default.</p></div></li>
           <li><span class="term-name"><code>default [BOT]</code></span><div class="desc"><p>Shows the default bot, or makes <code>BOT</code> the default.</p></div></li>
           <li><span class="term-name"><code>serve</code></span><div class="desc"><p>The JSON-RPC sidecar the SDKs start themselves (<a href="#protocol">protocol</a>).</p></div></li>
-          <li><span class="term-name"><code>host</code></span><div class="desc"><p>Runs every bot of the spezl directory under one daemon, on Linux (below). <code>host init</code> sets it up, <code>host add &lt;PROGRAM&gt;</code> and <code>host remove</code> put a bot under it or take it out.</p></div></li>
+          <li><span class="term-name"><code>host</code></span><div class="desc"><p>Runs every bot of the spezl directory under one daemon, on Linux (<a href="#host">below</a>). <code>host init</code> makes its Bothaus, <code>host add &lt;PROGRAM&gt;</code> and <code>host remove</code> put a bot under it or take it out.</p></div></li>
           <li><span class="term-name"><code>ps</code></span><div class="desc"><p>The bots under the host: state, process id, restarts, how the program last ended.</p></div></li>
           <li><span class="term-name"><code>start</code> <code>stop</code> <code>restart</code></span><div class="desc"><p>Start, stop or restart a bot’s program under the host.</p></div></li>
           <li><span class="term-name"><code>logs [-n N] [--follow]</code></span><div class="desc"><p>The output of a bot’s program under the host.</p></div></li>
@@ -236,15 +237,63 @@ bot.run()</code></pre>
           <li><span class="term-name">anything else</span><div class="desc"><p>The program itself.</p></div></li>
         </ul>
         <p>The program gets <code>SPEZL_HOME</code>, the bot’s home, <code>SPEZL_DATA</code>, where it keeps its own files (the home with <code>spezl run</code>), and <code>SPEZL_BIN</code>, the spezl it should start as sidecar. Ctrl-C and SIGTERM reach the program, and <code>spezl run</code> exits with its exit code (128+N for a program killed by signal N). You don’t need <code>spezl run</code>: set <code>SPEZL_HOME</code> yourself, or let the default bot be used, and put <code>spezl</code> on <code>PATH</code>.</p>
+      </section>
 
-        <h3>Running bots under spezl host</h3>
-        <p>On a Linux server, <code>spezl host</code> runs all bots of a spezl directory as one service. It holds each bot’s connection and keys itself and starts each program in a sandbox (Landlock): the program reads the system, its own folder and what its <code>bot.toml</code> names under <code>read</code>, writes only its <code>data/</code> folder (<code>SPEZL_DATA</code>, also its <code>HOME</code>), reaches the network only when added with <code>--network</code>, and never sees the bot’s keys. A program that ends is started again with a growing pause.</p>
-        <div class="code"><pre><code>spezl host init --owner '&lt;your griasdi:contact: link&gt;' --server &lt;server&gt;
-spezl --bot HelloBot host add hello.py
-spezl host                       <span class="c"># or the user unit share/spezl/spezl-host.service</span>
-spezl ps
-spezl --bot HelloBot logs --follow</code></pre></div>
-        <p>The host is a bot too, the Bothaus. Its owner manages it in their direct messages with it: <code>/bots</code> lists the bots with buttons to restart, stop and read their logs, <code>/new</code> and <code>/install</code> bring a new bot into a community. The SDKs need no change: the program starts <code>spezl serve</code> as always, which finds the bot through <code>SPEZL_SOCKET</code>. Python programs run with <code>python3</code> under the host. Rust bots don’t run under the host yet; keep using <code>spezl run</code> for them. A spezl installed from the tarball updates itself while the host runs.</p>
+      <section id="host" aria-labelledby="host-title">
+        <h2 id="host-title">Hosting bots</h2>
+        <p>On a Linux server, <code>spezl host</code> runs all bots of a spezl directory as one service. It holds each bot’s connection and keys itself and starts each program in a sandbox (Landlock): the program reads the system, its own folder and what its <code>bot.toml</code> names under <code>read</code>, writes only its <code>data/</code> folder (<code>SPEZL_DATA</code>, also its <code>HOME</code>), reaches the network only when added with <code>--network</code>, and never sees the bot’s keys. A program that ends is started again after a pause that doubles from 1 second to a minute.</p>
+        <ol class="steps">
+          <li>
+            <h3>Make the Bothaus</h3>
+            <p>The host is a bot too, the Bothaus, and you are its owner. It needs your contact link, which <span class="ui-path">Copy link</span> beside your user id in <span class="ui-path">Settings <span aria-hidden="true">›</span> Account</span> copies, and a server you are on, by its <code>griasdi:server:</code> link or host name. The service keeps its bots in <code>~/.local/share/spezl</code>, so point <code>SPEZL_DIR</code> there for every command.</p>
+            <div class="code"><pre><code><span class="p">$ </span>export SPEZL_DIR=~/.local/share/spezl
+<span class="p">$ </span>spezl host init --owner '&lt;your griasdi:contact: link&gt;' \
+    --server &lt;server&gt;</code></pre></div>
+            <p>A bot you made before lives in <code>~/.config/spezl/bots</code>: move its folder into <code>~/.local/share/spezl/bots</code>.</p>
+          </li>
+          <li>
+            <h3>Put a bot under it</h3>
+            <p>Programs run with the system’s <code>python3</code>, <code>node</code> or <code>bun</code>, not through uv, and read nothing of your home but their own folder. Put the SDK into that folder: <code>uv pip install --target . spezl</code> for Python, <code>npm install @griasdilabs/spezl</code> for TypeScript.</p>
+            <div class="code"><pre><code><span class="p">$ </span>cd hellobot &amp;&amp; uv pip install --target . spezl
+<span class="p">$ </span>spezl --bot HelloBot host add hello.py</code></pre></div>
+          </li>
+          <li>
+            <h3>Start the service</h3>
+            <p>spezl brings its systemd user unit along. Lingering keeps it running after you log out.</p>
+            <div class="code"><pre><code><span class="p">$ </span>mkdir -p ~/.config/systemd/user
+<span class="p">$ </span>cp ~/.local/opt/spezl/share/spezl/spezl-host.service \
+    ~/.config/systemd/user/
+<span class="p">$ </span>systemctl --user enable --now spezl-host
+<span class="p">$ </span>sudo loginctl enable-linger "$USER"
+<span class="p">$ </span>spezl ps
+<span class="p">$ </span>spezl --bot HelloBot logs --follow</code></pre></div>
+            <p>The Bothaus then writes to you in griasdi, in your direct messages with it.</p>
+          </li>
+        </ol>
+        <h3>Under the host</h3>
+        <ul class="plain">
+          <li>The SDKs need no change: the program starts <code>spezl serve</code> as always, which finds the bot through <code>SPEZL_SOCKET</code>.</li>
+          <li><code>join</code>, <code>status</code> and <code>rename</code> of a bot the host runs go through the host, so you don’t stop anything for them.</li>
+          <li>A bot under the host <a href="#streaming">streams</a> only files from its program’s folder, its <code>data/</code> and its <code>read</code> paths.</li>
+          <li>spezl updates itself while the host runs: it fetches every new build from the Bothaus’s server into <code>bin/</code> of the spezl directory and restarts into it at once.</li>
+        </ul>
+
+        <h3>The Bothaus in griasdi</h3>
+        <p>The Bothaus takes commands from its owner only, in their direct messages with it:</p>
+        <ul class="ref tight">
+          <li><span class="term-name"><code>/bots</code></span><div class="desc"><p>A card with every bot, its state and its communities, with buttons to restart, stop or start it and to read the end of its log.</p></div></li>
+          <li><span class="term-name"><code>/install</code></span><div class="desc"><p>A bot pack from the marketplace by its id, and an invite link: the Bothaus fetches the pack, makes a bot for it and joins it into the community, without SSH.</p></div></li>
+          <li><span class="term-name"><code>/new</code></span><div class="desc"><p>A name, an invite link and one of the programs the Bothaus already has: an installed pack or a service of its own.</p></div></li>
+        </ul>
+        <p>A pack can ask for settings, such as the folder the VideoBot streams from. The Bothaus asks for them in your direct messages and starts the bot once they’re given; a folder has to exist on the server, as an absolute path outside the spezl directory. <span class="ui-path">Settings</span> in <code>/bots</code> changes them.</p>
+
+        <h3>Bots in the marketplace</h3>
+        <p>The marketplace is experimental in the app: turn it on under <span class="ui-path">Settings <span aria-hidden="true">›</span> Developer <span aria-hidden="true">›</span> Experimental features</span>. It offers bots two ways:</p>
+        <ul class="ref tight">
+          <li><span class="term-name"><b>Bot packs</b></span><div class="desc"><p>Run on your own Bothaus. <span class="ui-path">Install on my Bothaus…</span> sends it the order with a one-hour, one-use invite link to the community you pick.</p></div></li>
+          <li><span class="term-name"><b>Bot services</b></span><div class="desc"><p>Run on their provider’s Bothaus. <span class="ui-path">Order for a community…</span> sends that Bothaus the same kind of invite; it joins a bot of its own, one per community, and the app names the publisher who vouches for it under the bot in the member list.</p></div></li>
+        </ul>
+        <p>The order dialog lists the channels the bot will read. The abilities you leave ticked become a role of its own once it joined; an app that quit before gives it none. A Bothaus offers services as <code>[[service]]</code> entries in its <code>host.toml</code> (<code>listing</code>, <code>name</code>, <code>program</code>, <code>args</code>, <code>network</code>, <code>read</code>, <code>max_instances</code>, 10 by default); a member orders at most 3 of its bots, and one leaves for good when its community removes it. Its listing in the marketplace names the Bothaus and is published by a marketplace publisher.</p>
       </section>
 
       <section id="events" aria-labelledby="events-title">

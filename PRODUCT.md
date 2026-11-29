@@ -36,13 +36,15 @@ GitHub Pages publishes `site/` at https://griasdi.github.io/ on every push to
   a binary for Linux (x86_64, ARM64) with every griasdi build, through the
   update manifest's `tools`; `site/bots/` offers it from there
   (`site/downloads.js`) and through `site/bots/install.sh` (`curl … | sh`,
-  newest build, SHA-256 checked, into `~/.local`, no system packages; the
-  page lists those per distribution). The Python and TypeScript SDKs are
-  MIT-licensed packages on PyPI (`spezl`) and npm (`@griasdilabs/spezl`);
-  their source and the example bots are public in griasdi/spezl-sdk on
-  GitHub; `site/bots/` links it, documents the SDKs and the `spezl serve`
-  JSON-RPC protocol (the public protocol reference), never the Rust crate or
-  the spezl source.
+  newest build, SHA-256 checked, into `~/.local/opt/spezl` where the
+  `spezl host` user unit expects it, linked as `~/.local/bin/spezl`, no
+  system packages; the page lists those per distribution). The Python and
+  TypeScript SDKs are MIT-licensed packages on PyPI (`spezl`) and npm
+  (`@griasdilabs/spezl`); their source and the example bots are public in
+  griasdi/spezl-sdk on GitHub; `site/bots/` links it, documents the SDKs, the
+  `spezl serve` JSON-RPC protocol (the public protocol reference), `spezl
+  host` with its Bothaus and the bots of the experimental marketplace, never
+  the Rust crate or the spezl source.
 - Features: `site/features/` explains every feature with its specs (codecs,
   bitrates, buffers, keys, models, local API), taken from the app's code and
   docs, and names what griasdi doesn't do yet. Every page carries the same
