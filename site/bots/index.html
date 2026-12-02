@@ -189,7 +189,7 @@ bot.run()</code></pre>
             <h3>Run it</h3>
             <div class="code"><pre><code><span class="p">$ </span>spezl run hello.py</code></pre></div>
             <p>Write <code>@HelloBot hi</code> in one of the bot’s channels. It answers <code>hi, @&lt;your name&gt;!</code></p>
-            <p>More bots to start from are in <a href="https://github.com/griasdi/spezl-sdk/tree/main/examples">examples/</a> of the SDK repository, each with a README: this one and a poll in Python and TypeScript, and in Python a raid sign-up with forms, pictures and tallies, a voice bot, a video streamer and a welcome bot for new members.</p>
+            <p>More bots to start from are in <a href="https://github.com/griasdi/spezl-sdk/tree/main/examples">examples/</a> of the SDK repository, each with a README: this one and a poll in Python and TypeScript, and in Python a voice bot, a video streamer and a welcome bot for new members.</p>
           </li>
         </ol>
       </section>
@@ -415,14 +415,14 @@ ENDS = {<span class="s">"1h"</span>: HOUR, <span class="s">"1d"</span>: 24 * HOU
 
 bot.run()</code></pre>
         </div>
-        <p>The same bot in TypeScript, with its README: <a href="https://github.com/griasdi/spezl-sdk/tree/main/examples/poll">examples/poll</a>. The <a href="https://github.com/griasdi/spezl-sdk/tree/main/examples/raid">raid sign-up bot</a> shows forms behind buttons, private cards, tallies and pictures.</p>
+        <p>The same bot in TypeScript, with its README: <a href="https://github.com/griasdi/spezl-sdk/tree/main/examples/poll">examples/poll</a>.</p>
         <h3>Form fields</h3>
         <ul class="ref tight">
           <li><span class="term-name">text</span><div class="desc"><p>One line. <code>spezl.TextField</code>.</p></div></li>
           <li><span class="term-name">text list</span><div class="desc"><p><code>min</code> to <code>max</code> lines. <code>spezl.TextListField</code>.</p></div></li>
           <li><span class="term-name">toggle</span><div class="desc"><p>Always arrives, a missing one at its default. <code>spezl.ToggleField</code>.</p></div></li>
           <li><span class="term-name">choice</span><div class="desc"><p>One of a few options. <code>spezl.ChoiceField</code>.</p></div></li>
-          <li><span class="term-name">select</span><div class="desc"><p>A choice that can show its options as tiles (<code>tiles</code>) and depend on an earlier choice or select (<code>on</code>): an option with a non-empty <code>when</code> is offered only while that field holds one of its ids. A raid bot offers the specs of the chosen class this way. <code>spezl.SelectField</code>, <code>spezl.SelectOption</code>.</p></div></li>
+          <li><span class="term-name">select</span><div class="desc"><p>A choice that can show its options as tiles (<code>tiles</code>) and depend on an earlier choice or select (<code>on</code>): an option with a non-empty <code>when</code> is offered only while that field holds one of its ids. A sign-up form offers the roles of the chosen team this way. <code>spezl.SelectField</code>, <code>spezl.SelectOption</code>.</p></div></li>
           <li><span class="term-name">date and time</span><div class="desc"><p>Picked on the member’s own clock; the bot gets Unix milliseconds. <code>spezl.DateTimeField</code>.</p></div></li>
         </ul>
         <p>All but toggles are required unless you say otherwise. Ids of commands, fields, options and buttons are 1 to 32 characters of <code>a-z</code>, <code>0-9</code>, <code>_</code> and <code>-</code>. An invocation of a command the bot doesn’t offer, or with values its form doesn’t accept, never reaches a handler. The SDK announces the commands in every text channel the bot is in, again on every connect and whenever a channel’s members change.</p>
