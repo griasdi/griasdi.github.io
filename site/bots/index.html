@@ -471,15 +471,14 @@ bot.run()</code></pre>
         <p>spezl decodes the file with GStreamer and encodes video with the first of these that loads:</p>
         <ul class="ref tight">
           <li><span class="term-name">AV1 on NVIDIA</span><div class="desc"><p>RTX 40 or newer (<code>nvav1enc</code>): up to 2560×1440, 30 fps, 10 Mbit/s.</p></div></li>
-          <li><span class="term-name">H.264 on a GPU</span><div class="desc"><p>NVIDIA (<code>nvh264enc</code>) or VA-API, such as Intel or AMD (<code>vah264enc</code>): up to 2560×1440, 30 fps, 15 Mbit/s.</p></div></li>
           <li><span class="term-name">AV1 on the CPU</span><div class="desc"><p><code>svtav1enc</code>: up to 1280×720, 30 fps, 2 Mbit/s.</p></div></li>
         </ul>
-        <p>An encoder that fails while the file loads falls back to the next. <code>SPEZL_ENCODER=nvidia</code>, <code>nvidia-h264</code>, <code>va-h264</code> or <code>software</code> forces one, without fallback.</p>
+        <p>An encoder that fails while the file loads falls back to the next. <code>SPEZL_ENCODER=nvidia</code> or <code>software</code> forces one, without fallback.</p>
         <p>One file at a time: a new start, <code>stop_stream</code> or closing the bot ends the running one. Its end arrives as an event with the path, the reason (<code>finished</code>, <code>stopped</code>, <code>failed</code> with the error, or <code>lost</code> when the server ended the share) and the position reached, so the bot can resume there later.</p>
         <p>The <a href="https://github.com/griasdi/spezl-sdk/tree/main/examples/stream">stream example</a> lists the video files of a folder with <code>/videos</code>, streams one and resumes where it stopped.</p>
-        <p>To see what your system still lacks for streaming (it prints nothing when all is there; the three GPU encoders are optional):</p>
+        <p>To see what your system still lacks for streaming (it prints nothing when all is there; the GPU encoder is optional):</p>
         <div class="code"><pre><code><span class="k">for</span> e <span class="k">in</span> playbin svtav1enc av1parse avdec_h264 avdec_mpeg4 \
-         nvav1enc nvh264enc vah264enc; <span class="k">do</span>
+         nvav1enc; <span class="k">do</span>
   gst-inspect-1.0 <span class="s">"$e"</span> &gt; /dev/null 2&gt;&amp;1 || echo <span class="s">"missing: $e"</span>
 <span class="k">done</span></code></pre></div>
       </section>
